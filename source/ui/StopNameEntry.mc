@@ -4,9 +4,9 @@ import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-//! Entry of a stop name with the buttons or by swiping: UP/DOWN move through
-//! the keys (holding UP keeps moving), START types the highlighted one,
-//! BACK erases. Replaces the native
+//! Entry of a stop name with the buttons or by touch: UP/DOWN, a swipe or a
+//! drag move through the keys (holding UP keeps moving), START or a tap types
+//! the highlighted one, BACK erases. Replaces the native
 //! `TextPicker`, which crashes the fr955 simulator on input.
 module StopNameEntry {
 
@@ -44,6 +44,16 @@ class NameInput {
     //! Letter typed by `key`; null for `DONE`.
     static function letter(key as Number) as String? {
         return key == DONE ? null : LETTERS.substring(key - 1, key);
+    }
+
+    //! Distance between the drawn keys: 15 % of the screen height.
+    static function keyGap(height as Number) as Number {
+        return height * 15 / 100;
+    }
+
+    //! Keys a drag of `distance` pixels moves by (up is positive), whole gaps only.
+    static function dragSteps(distance as Number, height as Number) as Number {
+        return distance / keyGap(height);
     }
 
     function move(offset as Number) as Void {
@@ -141,6 +151,9 @@ class StopNameDelegate extends WatchUi.BehaviorDelegate {
     private var _repeating as Boolean = false;
     private var _repeats as Number = 0;
     private var _releasedAt as Number?;
+    private var _dragY as Number?;
+    //! A swipe behavior this soon after a drag that moved the keys belongs to it.
+    private var _draggedAt as Number?;
 
     function initialize(input as NameInput, chooser as StopChooserDelegate) {
         BehaviorDelegate.initialize();
@@ -212,6 +225,31 @@ class StopNameDelegate extends WatchUi.BehaviorDelegate {
         return step(-1);
     }
 
+    //! Dragging a finger turns the keys like a wheel, one key per gap
+    //! between the drawn keys. Touch-only watches such as the Venu 4 have no
+    //! UP/DOWN button, and their swipes may not reach the app.
+    function onDrag(event as DragEvent) as Boolean {
+        var y = event.getCoordinates()[1];
+        var anchor = _dragY;
+        if (event.getType() == WatchUi.DRAG_TYPE_START || anchor == null) {
+            _dragY = y;
+            return true;
+        }
+        var height = System.getDeviceSettings().screenHeight;
+        var steps = NameInput.dragSteps(anchor - y, height);
+        if (steps != 0) {
+            endHold();
+            _input.move(steps);
+            _dragY = anchor - steps * NameInput.keyGap(height);
+            _draggedAt = System.getTimer();
+            WatchUi.requestUpdate();
+        }
+        if (event.getType() == WatchUi.DRAG_TYPE_STOP) {
+            _dragY = null;
+        }
+        return true;
+    }
+
     //! Holding UP is the system gesture for a menu; here it only scrolls.
     function onMenu() as Boolean {
         return true;
@@ -244,7 +282,9 @@ class StopNameDelegate extends WatchUi.BehaviorDelegate {
         var releasedAt = _releasedAt;
         _releasedAt = null;
         var afterHold = releasedAt != null && System.getTimer() - releasedAt < RELEASE_GUARD_MS;
-        if (!_repeating && !afterHold) {
+        var draggedAt = _draggedAt;
+        var afterDrag = draggedAt != null && System.getTimer() - draggedAt < RELEASE_GUARD_MS;
+        if (!_repeating && !afterHold && !afterDrag) {
             _input.move(direction);
             WatchUi.requestUpdate();
         }

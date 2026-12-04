@@ -12,6 +12,8 @@ Search and results
 - [ ] Origin by *My location*: the location question appears once, before the first use;
       until then the origin reads "Moje poloha (nepovolena)"
 - [ ] *Nearby stops* in the origin chooser, with distances
+- [ ] Name entry by dragging the letters, also in the simulator with `DEVICE=venu445mm`
+      (touch only, no UP/DOWN)
 - [ ] Stop search by name: "Vlak, Praha-východ" / "Bus, Benešov" under the stops (1.0.1)
 - [ ] Connection list: label with the travel time fits one line ("23 min" under an hour)
 - [ ] Countdown to departure in the list, *Later connections*, arrive-by search and
@@ -40,11 +42,13 @@ Background and edges
 
 ### M5: Connect IQ Store
 
-- [ ] Wait for Garmin's review of 1.0.0 (submitted 2026-11-22) and of the new beta; then
-      install 1.0.0 from the store, remove the beta and the sideloaded `.prg` from the
-      watch, tag `v1.0.0` and attach `bin/Transit-store.iq` to a GitHub release
+- [x] 1.0.0 approved and public in the store
+- [ ] Tag `v1.0.0` (merge of PR #16) and attach `bin/Transit-store.iq` to a GitHub release
+- [ ] Beta still in Garmin's review (pending since about 2026-11-24); releases do not wait
+      for it. If nothing moves by early December, ask on the Connect IQ developer forum
 - [x] 1.0.1: version in `manifest.xml` and proxy `VERSION`
-- [ ] 1.0.1: after the watch test, `make store` and `make beta`, upload both; tag `v1.0.1`
+- [ ] 1.0.1: after the watch test, `make store` and upload; `make beta` too once the beta
+      is approved; tag `v1.0.1`
 - [ ] Protect `main` on GitHub: changes only through pull requests with passing
       *Proxy tests* (by the user)
 - [ ] Watch the proxy's daily `/plan` count on Vercel; tell Transitous on Matrix before it
@@ -67,7 +71,11 @@ Background and edges
 - [x] Stop search merges parts of one station named with or without the town ("Praha,
       hlavni nadrazi", "Hlavní nádraží", "Praha,Hlavní nádraží"; within 300 m), the merged
       entry says the most important vehicle; stops where nothing runs are left out
-- [ ] Name entry by letter groups (no holding of DOWN needed)
+- [x] 1.0.1: name entry on touch-only watches (Venu 4 has no UP/DOWN and its swipes did
+      not move the letters, user report 2026-12-04): dragging a finger turns the letters
+      like a wheel, from the raw drag events (a tap arrives only as *select*, without
+      coordinates)
+- [ ] Name entry by letter groups (no holding of DOWN needed; fewer taps on touch watches)
 
 ### Housekeeping
 
