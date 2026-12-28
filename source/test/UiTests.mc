@@ -252,6 +252,19 @@ function nameInputTypesErasesAndFinishes(logger as Logger) as Boolean {
 }
 
 (:test)
+function nameInputDragMovesWholeKeys(logger as Logger) as Boolean {
+    // Venu 4: 454 px high, keys drawn 68 px apart.
+    Test.assertEqual(NameInput.keyGap(454), 68);
+    Test.assertEqual(NameInput.dragSteps(0, 454), 0);
+    Test.assertEqual(NameInput.dragSteps(67, 454), 0);
+    Test.assertEqual(NameInput.dragSteps(68, 454), 1);
+    Test.assertEqual(NameInput.dragSteps(150, 454), 2);
+    Test.assertEqual(NameInput.dragSteps(-67, 454), 0);
+    Test.assertEqual(NameInput.dragSteps(-140, 454), -2);
+    return true;
+}
+
+(:test)
 function stopNameViewDrawsShortAndLongNames(logger as Logger) as Boolean {
     var input = new NameInput();
     var view = new StopNameView(input);
